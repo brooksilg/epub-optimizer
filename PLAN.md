@@ -146,4 +146,4 @@ Single page:
   - Write to SD/device folder (Chromium) / ZIP download (Firefox)
   - Styling cleanup
 - **Later:** typo report, back-matter removal checklist, dithering, MozJPEG.
-- **Name / repo:** epub-optimizer, private GitHub repo.
+- **Name / repo:** epub-optimizer, public GitHub repo (needed for free GitHub Pages).
