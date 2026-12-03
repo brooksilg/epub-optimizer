@@ -1,0 +1,12 @@
+{
+  "name": "epub-optimizer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server -d web 8765",
+    "test": "node test/run-spike.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

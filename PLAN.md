@@ -147,3 +147,30 @@ Single page:
   - Styling cleanup
 - **Later:** typo report, back-matter removal checklist, dithering, MozJPEG.
 - **Name / repo:** epub-optimizer, public GitHub repo (needed for free GitHub Pages).
+
+## 10. Spike results (2026-12-02)
+
+Code: `web/` (spike page, `core/optimize.js`, `core/image-canvas.js`, `core/png.js`, `worker.js`),
+`test/run-spike.mjs` (drives the page in headless Firefox + Chromium via Playwright),
+`test/validate.py` (structure checks + comparison with optimize.py output).
+
+- **JS port works in both browsers.** Six varied books (Hyperion 2011, both Antimemetics
+  editions, The Terror, Crawdads, Dune): every XHTML/CSS/OPF file is byte-identical to the
+  optimize.py output; image dimensions identical; mean pixel difference ≤ 6/255. All
+  outputs pass validation (mimetype first/stored, CRCs, XML parses, no fonts, no
+  progressive JPEGs, grayscale, within 480×800). 0.1–1 s per book.
+- **Run it in a Web Worker.** On the main thread, Chromium's canvas encoder sometimes waits
+  for an idle period and stalls exactly 1 s per image (62 s for one book). In the worker:
+  no stalls in 8/8 runs.
+- **JPEGs ~10–25% larger than Pillow's** (bigger for tiny images): canvas always writes 3-channel
+  YCbCr; Pillow writes true 1-channel grayscale. Book totals within ~5%. Fix later with a
+  WASM grayscale JPEG encoder (MozJPEG/jSquash) — optional.
+- **PNGs are smaller than Pillow's:** own encoder writes 4-bit grayscale PNGs. CrossPoint
+  (upstream and picco fork) decodes 1/2/4-bit grayscale (`isSupportedBitDepth`, #2503).
+- **GIFs left untouched** for now (canvas can't write GIF; CrossPoint may pick decoders by
+  extension). Need a GIF encoder or rename+manifest rewrite.
+- **Repair idea:** "There Is No Antimemetics Division" (qntm, original file) uses HTML named
+  entities (`&mdash;`) in XHTML, which strict XML parsers reject. Add an optional
+  "convert named entities to characters" repair step.
+- **Pending (needs a person):** Calibre → browser drag on KDE/Wayland; reading JS output on
+  the X4.
